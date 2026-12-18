@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>New Tab</title>
+<style>
+:root{--acc:#8b7cff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d0c12;color:#ecebf3;font:14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:-20%;background:radial-gradient(40% 35% at 25% 30%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),radial-gradient(35% 30% at 75% 65%,rgba(94,225,255,.22),transparent 70%),radial-gradient(30% 30% at 60% 20%,rgba(255,122,168,.14),transparent 70%);filter:blur(40px);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(8deg) scale(1.08)}}
+.noise{position:fixed;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:6vh}
+#clock{font:200 clamp(64px,10vw,120px)/1 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#greet{color:#a9a7b8;font-size:17px;margin-top:-14px}
+form{width:min(620px,84vw);height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.35);transition:border-color .2s,background .2s}
+form:focus-within{border-color:color-mix(in srgb,var(--acc) 70%,transparent);background:rgba(255,255,255,.09)}
+form svg{width:20px;height:20px;fill:none;stroke:#a9a7b8;stroke-width:1.8;stroke-linecap:round}
+input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:17px}
+input::placeholder{color:#76748a}
+#sites{display:grid;grid-template-columns:repeat(4,96px);gap:14px}
+#sites a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#c9c7d6;font-size:12px;padding:12px 4px;border-radius:16px;transition:background .2s,transform .2s}
+#sites a:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+#sites .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+#sites img{width:24px;height:24px}
+#sites span{max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tip{position:fixed;bottom:22px;left:0;right:0;text-align:center;color:#6b6979;font-size:12px}
+kbd{font:inherit;border:1px solid rgba(255,255,255,.12);border-radius:5px;padding:1px 5px}
+@media (prefers-reduced-motion:reduce){.bg{animation:none}}
+</style></head><body>
+<div class="bg"></div><div class="noise"></div>
+<main>
+ <div id="clock"></div><div id="greet"></div>
+ <form id="f"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search or type a URL" autofocus autocomplete="off" spellcheck="false"></form>
+ <div id="sites"></div>
+</main>
+<div class="tip"><kbd>Ctrl</kbd> <kbd>L</kbd> command palette · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> split view · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> focus mode</div>
+<script>
+const W=window.chrome?.webview,$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tick(){const d=new Date(),h=d.getHours();$('#clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ $('#greet').textContent=(h<5?'Still up?':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+tick();setInterval(tick,1000);
+$('#f').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(q)W?W.postMessage({t:'go',q}):location.href='https://www.google.com/search?q='+encodeURIComponent(q)};
+if(W){W.addEventListener('message',e=>{const m=e.data;if(m.t!=='top')return;
+ if(m.accent)document.documentElement.style.setProperty('--acc',m.accent);
+ $('#sites').innerHTML=m.sites.map(s=>`<a href="${esc(s.url)}"><span class="ic"><img src="https://${esc(s.host)}/favicon.ico" onerror="this.outerHTML='<b>${esc(s.host[0]?.toUpperCase())}</b>'"></span><span>${esc(s.host)}</span></a>`).join('')});
+ W.postMessage({t:'top'})}
+</script></body></html>
